@@ -1,0 +1,14 @@
+#секреты
+.env
+
+# логи
+logs/
+*.log
+
+# python-trash
+__pycache__/
+*.pyc
+*.pyo
+
+# jypyter-чекпоинты
+.ipynb_checkpoints
