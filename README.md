@@ -116,9 +116,12 @@
 **Система скидок** - на данный момент наличие или отсутствие скидки никак не влияет на объем продаж, но отрицательно влияет на выручку (продаем столько же за меньше деньги). Необходимо пересмотреть систему скидок для повышения объема продаж до сохранения или повышения выручки за счет скидочных акций.
 
 ## Планы по развитию
+* Проведение статистических тестов (t-test для среднего чека, хи-квадрат для структуры продаж) для подтверждения выводов.
+* Построение прогнозной ML-модели (SARIMAX или Prophet) для предсказания спроса на основе исторических данных.
+* Создание интерактивного дашборда в Power BI или Tableau для мониторинга ключевых метрик в реальном времени.
 
 ## Ограничения
-Основное ограничение - синтетическое происхождение данных. При генерации датасета не учитывались пиковые сезоны и взаимосвязь между признаками, поэтому показатели по всем параметрам равномерно распределены. Результаты данного анализа не рекомендуется использовать для организации реальных продаж.
+Основное ограничение - **синтетическое происхождение данных.** При генерации датасета не учитывались пиковые сезоны и взаимосвязь между признаками (например, промо и скидки генерировались независимо), поэтому показатели по всем параметрам равномерно распределены. Результаты данного анализа не рекомендуется использовать для организации реальных продаж.
 
 ## Стек
 Python 3.13, pandas, SQLAlchemy, PostgreSQL, Jupyter Notebook, matplotlib, seaborn
@@ -130,3 +133,78 @@ Python 3.13, pandas, SQLAlchemy, PostgreSQL, Jupyter Notebook, matplotlib, seabo
 - PostgreSQL 14+ (локально или в Docker)
 - Git
 
+### Шаги
+1. Клонировать репозиторий:
+   ```bash
+   git clone https://github.com/murasakibara2014/retail_inventory_analysis.git
+   cd retail_inventory_analysis
+   ```
+
+2. Создать виртуальное окружение и установить зависимости:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate # Linux / macOS
+   # venv\Scripts\activate # Windows
+   pip install -r requirements.txt
+   ```
+
+3. Настроить подключение к PostgreSQL:
+   1. Создайте базу данных `retail_inventory`:
+      ```bash
+      createdb -U postgres retail_inventory
+      ```
+   2. В файле `config.py` укажите строку подключения:
+      ```python
+      DB_URL = "postgresql://postgres:ваш_пароль@localhost:5432/retail_inventory"
+      ```
+
+4. Запустить ноутбуки по порядку:
+   ```bash
+   jupyter notebook
+   ```
+
+   | Ноутбук | Что делает | Результат |
+   |---|---|---|
+   | `notebooks/01_profile.ipynb` | Профилирование и разведочный анализ | Отчёт о пропусках, аномалиях и типах данных |
+   | `notebooks/02_clean_and_features.ipynb` | Очистка и Feature Engineering | `data/processed/retail_inventory_clean.csv` + таблица `retail_inventory_clean` в PostgreSQL |
+   | `notebooks/03_analysis.ipynb` | Визуализация и ответы на вопросы | Таблицы с ответами на Q1–Q4 + графики в `reports/` |
+
+5. Проверить, что всё сработало:
+   - В `data/processed/` появился `retail_inventory_clean.csv` (~72 427 строк).
+   - В PostgreSQL есть таблица `retail_inventory_clean`:
+     ```sql
+     SELECT COUNT(*) FROM retail_inventory_clean;  -- должно быть 72427
+     ```
+   - В папке `reports/` появились PNG-файлы с графиками.
+
+## Структура проекта
+
+```text
+retail_inventory_analysis/
+├── data/
+│   ├── raw/
+│   │   └── retail_store_inventory.csv
+│   └── processed/
+│       └── retail_inventory_clean.csv
+├── notebooks/
+│   ├── 01_profile.ipynb
+│   ├── 02_clean_and_features.ipynb
+│   └── 03_analysis.ipynb
+├── reports/
+│   ├── q1_month_revenue.png
+│   ├── q1_mean_revenue.png
+│   ├── q1_week_mean_revenue.png
+│   ├── q2_discount_revenue.png
+│   ├── q3_weather_revenue.png
+│   └── q4_stockout_category.png
+├── .env.example
+├── .gitignore
+├── config.py
+├── requirements.txt
+└── README.md
+```
+
+## Контакты
+Telegram - @elpnmrv
+Gmail - elpnmrv@gmail.com
+GitHub - https://github.com/murasakibara2014
